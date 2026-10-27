@@ -1,0 +1,52 @@
+﻿# SCOPE
+- Sirf crm-api folder me kaam karna hai. Bahar mat dekho.
+- Har naya code crm-api/src ke andar likhna hai.
+
+# FILE STRUCTURE
+crm-api/src/
+  config/
+    db.config.ts
+  module/
+    [module-name]/
+      [module].interface.ts
+      [module].schema.sql
+      [module].service.ts
+      [module].controller.ts
+      [module].routes.ts
+  index.ts
+
+# IMPORTS
+- External pehle: express, cors, morgan, cookie-parser, dotenv, bcrypt, jsonwebtoken, pg
+- Fir relative imports
+- Double quotes, semicolons
+
+# NAMING
+- Files: module.style.ts
+- camelCase for functions/vars
+- PascalCase for interfaces
+- UPPER_CASE for env
+
+# FLOW
+- Controller -> Service -> pool.query
+- Controller only req/res, validation, call service
+- Service has DB logic, transactions if needed
+
+# CONTROLLER
+- try/catch async
+- req.body as Type
+- 400 if missing, 200 with {message, data}
+- 500 with generic message + console.log(error.message)
+
+# SERVICE
+- import pool from ../../config/db.config
+- parameterized ,
+- throw Error if no rows
+- transactions with BEGIN/COMMIT/ROLLBACK/client.release
+
+# SECURITY
+- $ placeholders
+- bcrypt hash 10
+- JWT with payload + secret check
+- httpOnly cookies ATLP/RTLP
+- refresh token hashed
+- whitelist for dynamic updates
