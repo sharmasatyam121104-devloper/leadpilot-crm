@@ -2,14 +2,16 @@
 import dotenv from "dotenv";
 dotenv.config();
 
-import express from "express";
-import cors from "cors";
-import morgan from "morgan";
 import { connectDB } from "./config/db.config";
-import WorkSpaceRouter from "./module/workspaces/workspace.routes";
 
+
+import express from "express";
 const app = express();
 
+
+import cors from "cors";
+import morgan from "morgan";
+import cookieParser from "cookie-parser";
 app.use(
     cors({
     origin: [
@@ -23,15 +25,25 @@ app.use(
 app.use(morgan("dev"));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+app.use(cookieParser());
 
-app.get("/", (_req, res) => {
-    res.status(200).json({
-    success: true,
-    message: "crm-api is running successfully",
-    });
-});
+import WorkSpaceRouter from "./module/workspaces/workspace.routes";
+import UserRouter from "./module/user/user.routes";
+import AuthRouter from "./module/auth/auth.routes";
+
+
 
 app.use("/workspaces", WorkSpaceRouter);
+app.use('/user', UserRouter)
+app.use('/auth', AuthRouter)
+
+app.get("/", (_req, res) => {
+  res.status(200).json({
+    success: true,
+    message: "crm-api is running successfully",
+  });
+});
+
 
 const PORT = process.env.PORT || 8080;
 
