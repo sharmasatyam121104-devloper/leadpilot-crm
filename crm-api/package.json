@@ -9,7 +9,10 @@
     "start": "node dist/index.js",
     "test-db": "tsx src/test.ts",
     "migrate": "tsx src/module/database/migrate.ts",
-    "migrate:fresh": "tsx src/module/database/migrate.ts --fresh"
+    "migrate:fresh": "tsx src/module/database/migrate.ts --fresh",
+    "test": "vitest",
+    "test:run": "vitest run",
+    "test:coverage": "vitest run --coverage"
   },
   "keywords": [],
   "author": "",
@@ -35,8 +38,12 @@
     "@types/morgan": "^1.9.10",
     "@types/node": "^26.6.5",
     "@types/pg": "^8.23.1",
+    "@types/supertest": "^7.2.1",
     "nodemon": "^3.1.14",
+    "supertest": "^7.3.1",
     "tsx": "^4.23.15",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "vite": "^8.3.5",
+    "vitest": "^5.0.5"
   }
 }

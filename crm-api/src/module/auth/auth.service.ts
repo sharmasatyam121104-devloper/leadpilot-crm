@@ -4,12 +4,13 @@ import jwt, { SignOptions } from "jsonwebtoken";
 import { accessTokenPayloadInterface } from "./auth.interface";
 import crypto from "crypto";
 import { Response } from "express";
+import { AppError, BadRequestError, UnauthorizedError, NotFoundError } from "../../utils/error";
 
 
 const genrateAccessToken = (accessTokenPayload: accessTokenPayloadInterface) => {
     const JWT_SECRET = process.env.JWT_SECRET;
     if (!JWT_SECRET) {
-        throw new Error("JWT_SECRET not found in .env, please try again.");
+        throw new BadRequestError("JWT_SECRET not found in .env, please try again.");
     }
 
     const expiresIn = process.env.JWT_EXPIRE_TIME || "7d";
@@ -34,7 +35,7 @@ export const setcookies = (res: Response, access_token: string, refresh_token: s
         const cookieKeys = Object.keys(req.cookies);
         const extraCookieFields = cookieKeys.filter((key: string) => !allowedCookieFields.includes(key));
         if (extraCookieFields.length > 0) {
-            return res.status(400).json({ message: "Extra fields not allowed: " + extraCookieFields.join(", ") });
+            throw new BadRequestError("Extra fields not allowed: " + extraCookieFields.join(", "));
         }
     }
 
@@ -61,12 +62,12 @@ export const setcookies = (res: Response, access_token: string, refresh_token: s
 
 export const loginService = async (email: string, password: string) => {
     const user = await pool.query("SELECT * FROM users WHERE email = $1;", [email]);
-    if(!user.rows[0]) throw new Error("Credentials not found, please try again.");
+    if(!user.rows[0]) throw new UnauthorizedError('Credentials not found, please try again.');
 
-    if(user.rows[0].status !== "Active") throw new Error("User account  not active, please contaact admin.");
+    if(user.rows[0].status !== "Active") throw new UnauthorizedError('User account  not active, please contaact admin.');
 
     const isPasswordMatch = await bcrypt.compare(password, user.rows[0].password);
-    if(!isPasswordMatch) throw new Error("Credentials not found, please try again.");
+    if(!isPasswordMatch) throw new UnauthorizedError('Credentials not found, please try again.');
 
     const accessTokenPayload = {
         fullname: user.rows[0].fullname,
@@ -76,7 +77,7 @@ export const loginService = async (email: string, password: string) => {
     };
 
     const access_token = genrateAccessToken(accessTokenPayload);
-    if(!access_token) throw new Error("Credentials not found, please try again.");
+    if(!access_token) throw new UnauthorizedError('Credentials not found, please try again.');
 
     const refresh_token = crypto.randomUUID();
     const refresh_token_expires_at = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);

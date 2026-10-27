@@ -1,5 +1,4 @@
-
-import dotenv from "dotenv";
+﻿import dotenv from "dotenv";
 dotenv.config();
 
 import { connectDB } from "./config/db.config";
@@ -30,12 +29,13 @@ app.use(cookieParser());
 import WorkSpaceRouter from "./module/workspaces/workspace.routes";
 import UserRouter from "./module/user/user.routes";
 import AuthRouter from "./module/auth/auth.routes";
+import { errorHandler } from "./middlewares/errorHandler.middleware";
 
 
 
 app.use("/workspaces", WorkSpaceRouter);
-app.use('/user', UserRouter)
-app.use('/auth', AuthRouter)
+app.use('/user', UserRouter);
+app.use('/auth', AuthRouter);
 
 app.get("/", (_req, res) => {
   res.status(200).json({
@@ -44,6 +44,7 @@ app.get("/", (_req, res) => {
   });
 });
 
+app.use(errorHandler);
 
 const PORT = process.env.PORT || 8080;
 
@@ -52,10 +53,10 @@ const startServer = async () => {
     await connectDB();
 
     app.listen(PORT, () => {
-      console.log(`🚀 Server running on http://localhost:${PORT}`);
+      console.log(`???? Server running on http://localhost:${PORT}`);
     });
   } catch (error: any) {
-    console.error('❌ Server Start Failed:', error.message);
+    console.error('??? Server Start Failed:', error.message);
     process.exit(1);
   }
 };
