@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { CSSProperties } from "react";
 import { ArrowRight, Bot, Check, Clock, Kanban, Users } from "lucide-react";
+import { Logo } from "@/components/logo";
 import { THEME } from "@/lib/theme";
 
 const leads = [
@@ -134,24 +135,14 @@ export default function HomePage() {
     >
       {/* Header */}
       <header
-        className="sticky top-0 z-50 border-b backdrop-blur-md"
+        className="sticky top-0 z-50 overflow-hidden border-b"
         style={{
           borderColor: theme.accent,
-          backgroundColor: THEME.colors.overlayLight,
+          backgroundColor: theme.surface,
         }}
       >
-        <nav className={`${THEME.spacing.container} flex h-16 items-center justify-between gap-4 sm:h-18`}>
-          <Link href="/" className="flex shrink-0 items-center gap-2.5">
-            <span
-              className="flex h-9 w-9 items-center justify-center rounded-[10px] text-base font-bold"
-              style={{ backgroundColor: theme.primary, color: theme.buttonText }}
-            >
-              L
-            </span>
-            <span className="text-[17px] font-semibold tracking-tight">
-              LeadPilot
-            </span>
-          </Link>
+        <nav className={`${THEME.spacing.container} flex h-14 items-center justify-between gap-4 sm:h-16`}>
+          <Logo priority />
 
           <div className="hidden items-center gap-8 text-sm md:flex">
             <a
@@ -705,17 +696,7 @@ export default function HomePage() {
       {/* Footer */}
       <footer className="border-t" style={{ borderColor: theme.accent }}>
         <div className={`${THEME.spacing.container} flex flex-col items-center gap-5 py-10 text-center md:flex-row md:justify-between md:text-left`}>
-          <Link href="/" className="flex items-center gap-2.5">
-            <span
-              className="flex h-9 w-9 items-center justify-center rounded-[10px] text-[15px] font-bold"
-              style={{ backgroundColor: theme.primary, color: theme.buttonText }}
-            >
-              L
-            </span>
-            <span className="text-[15px] font-semibold tracking-tight">
-              LeadPilot
-            </span>
-          </Link>
+          <Logo className="h-14 w-auto mix-blend-multiply" width={220} height={124} />
 
           <p className="text-sm" style={{ color: theme.muted }}>
             © {year} LeadPilot. Built for better sales
