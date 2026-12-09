@@ -1,12 +1,15 @@
 export interface User {
   id: number;
-  workspace_id: string;
+  workspace_id: string | null;
   fullname: string;
   email: string;
   password: string;
   refresh_token: string | null;
   refresh_token_expires_at: Date | null;
   role: 'Admin' | 'Sales Executive';
+  status: 'Active' | 'Inactive';
+  created_by: number | null;
+  updated_by: number | null;
   created_at: Date;
   updated_at: Date;
 }
@@ -16,6 +19,15 @@ export interface CreateUserInput {
   fullname: string;
   email: string;
   password: string;
+}
+
+export interface CreateUserRecordInput {
+  workspace_id?: string | null;
+  fullname: string;
+  email: string;
+  password: string;
+  role: 'Admin' | 'Sales Executive';
+  created_by?: number | null;
 }
 
 export interface UpdateUserInput {

@@ -1,11 +1,61 @@
-﻿import { Request, Response, NextFunction } from "express";
+﻿import { Response, NextFunction } from "express";
+import jwt from "jsonwebtoken";
+import pool from "../config/db.config";
+import { UnauthorizedError } from "../utils/error";
+import { AuthenticatedRequest, AuthUserPayload } from "../module/auth/auth.interface";
+import { RoleName } from "../constants/roles";
 
-export const authMiddleware = (req: Request, res: Response, next: NextFunction) => {
-    const allowedCookieFields = ["access_token", "refresh_token"];
-    const cookieKeys = Object.keys((req as any).cookies || {});
-    const extraCookieFields = cookieKeys.filter((key: string) => !allowedCookieFields.includes(key));
-    if (extraCookieFields.length > 0) {
-        return res.status(400).json({ message: "Extra fields not allowed: " + extraCookieFields.join(", ") });
+type AccessTokenPayload = {
+    id: number;
+    name: string;
+    email: string;
+    workspaceId: string | null;
+    role: RoleName;
+};
+
+export const authMiddleware = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+    try {
+        const accessToken = req.cookies?.ATLP;
+        if (!accessToken) {
+            throw new UnauthorizedError("Login karo pehle");
+        }
+
+        const jwtSecret = process.env.JWT_SECRET;
+        if (!jwtSecret) {
+            throw new UnauthorizedError("Login karo pehle");
+        }
+
+        let decoded: AccessTokenPayload;
+        try {
+            decoded = jwt.verify(accessToken, jwtSecret) as AccessTokenPayload;
+        } catch {
+            throw new UnauthorizedError("Login karo pehle");
+        }
+
+        if (!decoded?.id || !decoded?.email) {
+            throw new UnauthorizedError("Login karo pehle");
+        }
+
+        let workspaceRole: AuthUserPayload["workspaceRole"] = null;
+        if (decoded.workspaceId) {
+            const member = await pool.query(
+                `SELECT role FROM workspace_members WHERE workspace_id = $1 AND user_id = $2 LIMIT 1`,
+                [decoded.workspaceId, decoded.id]
+            );
+            workspaceRole = (member.rows[0]?.role as AuthUserPayload["workspaceRole"]) || null;
+        }
+
+        req.user = {
+            id: decoded.id,
+            name: decoded.name,
+            email: decoded.email,
+            workspaceId: decoded.workspaceId ?? null,
+            role: decoded.role,
+            workspaceRole
+        };
+
+        next();
+    } catch (error) {
+        next(error);
     }
-    next();
 };

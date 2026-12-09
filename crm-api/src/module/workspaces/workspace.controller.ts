@@ -1,7 +1,8 @@
 ﻿import { Request, Response, NextFunction } from "express";
-import { createWorkSpaceService, getMyWorkSpaceService, updateWorkSpaceService } from "./workspace.service";
+import { createWorkSpaceService, getMyWorkSpaceService, getWorkspaceByIdService, updateWorkSpaceService } from "./workspace.service";
 import { CreateWorkspaceInput, UpdateWorkspaceInput } from "./workspace.interface";
-import { BadRequestError } from "../../utils/error";
+import { AuthenticatedRequest } from "../auth/auth.interface";
+import { BadRequestError, ForbiddenError, UnauthorizedError } from "../../utils/error";
 
 export const createWorkSpaceController = async(req: Request, res: Response, next: NextFunction)=>{
     try {
@@ -35,6 +36,28 @@ export const getMyWorkSpaceController = async(req: Request, res: Response, next:
     } 
     catch (error) {
        next(error);
+    }
+}
+
+export const getWorkspaceByIdController = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+    try {
+        if (!req.user) {
+            throw new UnauthorizedError("Login karo pehle");
+        }
+
+        const workspaceId = req.params.id as string;
+        if (!workspaceId) {
+            throw new BadRequestError("Workspace id is required.");
+        }
+
+        if (String(req.user.workspaceId) !== String(workspaceId)) {
+            throw new ForbiddenError("Tujhe iska access nahi hai");
+        }
+
+        const workspace = await getWorkspaceByIdService(workspaceId);
+        res.status(200).json({ message: "Workspace fetched successfully.", data: workspace });
+    } catch (error) {
+        next(error);
     }
 }
 

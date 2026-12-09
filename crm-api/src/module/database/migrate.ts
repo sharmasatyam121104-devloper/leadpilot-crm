@@ -57,18 +57,28 @@ const runMigrations = async () => {
 
     for (const filePath of sqlFiles) {
       const fileName = path.relative(MIGRATIONS_DIR, filePath);
+
+      const alreadyRan = await pool.query(
+        'SELECT 1 FROM _migrations WHERE name = $1',
+        [fileName]
+      );
+
+      if (!isFresh && alreadyRan.rows[0]) {
+        console.log(`�?- Skipped (already ran): ${fileName}`);
+        continue;
+      }
+
       const sql = fs.readFileSync(filePath, 'utf-8');
 
-      console.log(`▶️ Running: ${fileName} (DELETE + CREATE)`);
+      console.log(`�-�,? Running: ${fileName}`);
       await pool.query(sql);
-      
-      // fresh me har baar insert/update
+
       await pool.query(`
-        INSERT INTO _migrations(name) VALUES($1) 
+        INSERT INTO _migrations(name) VALUES($1)
         ON CONFLICT (name) DO UPDATE SET executed_at = NOW()
       `, [fileName]);
-      
-      console.log(`✅ Done: ${fileName}`);
+
+      console.log(`�o. Done: ${fileName}`);
     }
 
     console.log('🎉 All Tables Re-Created! Fresh!');

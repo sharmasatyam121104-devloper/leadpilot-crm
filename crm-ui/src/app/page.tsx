@@ -159,7 +159,7 @@ function Sparkline() {
 }
 
 export default function HomePage() {
-  const year = new Date().getFullYear();
+  const year = 2026;
 
   return (
     <main className="min-h-screen bg-white text-[#0B192C]">
@@ -264,7 +264,7 @@ export default function HomePage() {
 
           <div className="lg:col-span-7" id="product">
             <div className="relative">
-              <div className="absolute -inset-4 -z-10 rounded-[32px] bg-gradient-to-br from-sky-100/60 via-white to-orange-50/60 blur-2xl" aria-hidden="true" />
+              <div className="absolute -inset-4 -z-10 rounded-[32px] bg-linear-to-br from-sky-100/60 via-white to-orange-50/60 blur-2xl" aria-hidden="true" />
               <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_20px_50px_rgba(11,25,44,0.10)]">
                 <div className="flex items-center justify-between border-b border-slate-200/80 bg-slate-50/80 px-4 py-3">
                   <div className="flex items-center gap-2">
@@ -484,7 +484,7 @@ export default function HomePage() {
           </div>
 
           <div className="mt-14 grid gap-6 lg:grid-cols-12">
-            <div className="group relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-8 shadow-[0_1px_2px_rgba(11,25,44,0.04)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_20px_50px_rgba(11,25,44,0.08)] lg:col-span-7">
+            <div className="group relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-6 shadow-[0_1px_2px_rgba(11,25,44,0.04)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_20px_50px_rgba(11,25,44,0.08)] sm:p-8 lg:col-span-7">
               <div className="flex items-start justify-between gap-4">
                 <div className="max-w-md">
                   <div className="inline-flex rounded-xl border border-sky-100 bg-sky-50 p-2.5 text-[#0284C7]">
@@ -549,7 +549,7 @@ export default function HomePage() {
               </div>
             </div>
 
-            <div className="group rounded-2xl border border-slate-200/80 bg-white p-8 shadow-[0_1px_2px_rgba(11,25,44,0.04)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_20px_50px_rgba(11,25,44,0.08)] lg:col-span-5">
+            <div className="group rounded-2xl border border-slate-200/80 bg-white p-6 shadow-[0_1px_2px_rgba(11,25,44,0.04)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_20px_50px_rgba(11,25,44,0.08)] sm:p-8 lg:col-span-5">
               <div className="inline-flex rounded-xl border border-orange-100 bg-orange-50 p-2.5 text-[#F97316]">
                 <BellRing className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
               </div>
@@ -636,7 +636,7 @@ export default function HomePage() {
 
           <div className="lg:col-span-7">
             <div className="relative">
-              <div className="absolute -inset-4 -z-10 rounded-[32px] bg-gradient-to-tr from-sky-100/70 via-white to-orange-50/50 blur-2xl" aria-hidden="true" />
+              <div className="absolute -inset-4 -z-10 rounded-[32px] bg-linear-to-tr from-sky-100/70 via-white to-orange-50/50 blur-2xl" aria-hidden="true" />
               <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_20px_50px_rgba(11,25,44,0.10)]">
                 <div className="flex items-center justify-between border-b border-slate-200/80 bg-slate-50/70 px-5 py-4">
                   <div className="flex items-center gap-3">
@@ -725,7 +725,7 @@ export default function HomePage() {
           </div>
 
           <div className="relative mt-16 grid gap-8 md:grid-cols-3 md:gap-10">
-            <div className="absolute left-[16.5%] right-[16.5%] top-7 hidden h-px bg-gradient-to-r from-transparent via-slate-300 to-transparent md:block" aria-hidden="true" />
+            <div className="absolute left-[16.5%] right-[16.5%] top-7 hidden h-px bg-linear-to-r from-transparent via-slate-300 to-transparent md:block" aria-hidden="true" />
             {workflowSteps.map((item) => (
               <div key={item.step} className="relative">
                 <div className="relative z-10 flex h-14 w-14 items-center justify-center rounded-2xl border border-slate-200/80 bg-white text-sm font-bold text-[#0284C7] shadow-[0_8px_20px_rgba(11,25,44,0.05)]">
