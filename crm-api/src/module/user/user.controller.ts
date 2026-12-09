@@ -149,7 +149,7 @@ export const getSingleUserOfWorkspaceController = async (req: AuthenticatedReque
         const targetUser = await getUserByIdService(targetUserId);
         const targetRole = (targetUser.workspace_role === "owner" || targetUser.workspace_role === "admin")
             ? targetUser.workspace_role
-            : (targetUser.role === "Admin" ? "admin" : "sales_executive");
+            : (targetUser.role === "owner" ? "owner" : targetUser.role === "Admin" ? "admin" : "sales_executive");
 
         const allowed = canViewUser(
             { id: req.user.id, workspaceId: req.user.workspaceId, role: req.user.role },

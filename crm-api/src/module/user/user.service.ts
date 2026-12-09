@@ -28,6 +28,7 @@ export const createUser = async (data: CreateUserRecordInput, client: any) => {
     return user.rows[0];
 };
 
+// DEPRECATED - Use createUser + route-level auth flow instead (kept because existing code may depend on it; not used by signup-with-workspace).
 export const createUserService = async (body: CreateUserInput) => {
     const client = await pool.connect();
 

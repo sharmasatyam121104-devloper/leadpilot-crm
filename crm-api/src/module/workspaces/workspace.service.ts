@@ -1,7 +1,7 @@
 ﻿import pool from "../../config/db.config";
 import { AppError, BadRequestError, UnauthorizedError, NotFoundError } from "../../utils/error";
 
-export const createWorkspace = async (data: { name: string; owner_id: number }, client: any) => {
+export const createWorkspace = async (data: { name: string; owner_id: number | null }, client: any) => {
     const workspace = await client.query(
         `INSERT INTO workspaces (name, owner_id, admin_assign)
          VALUES ($1, $2, $3)
@@ -13,14 +13,6 @@ export const createWorkspace = async (data: { name: string; owner_id: number }, 
         throw new NotFoundError("Workspace not created, please try again.");
     }
 
-    return workspace.rows[0];
-};
-
-export const createWorkSpaceService = async (name: string) => {
-    const workspace = await pool.query(`INSERT INTO workspaces (name) VALUES ($1) RETURNING *;`, [name]);
-    if(!workspace.rows[0]){
-        throw new NotFoundError('Workspace not created, please try again.');
-    }
     return workspace.rows[0];
 };
 
