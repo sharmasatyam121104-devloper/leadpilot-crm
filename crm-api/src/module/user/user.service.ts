@@ -1,7 +1,32 @@
 ﻿import pool from "../../config/db.config";
-import { CreateUserInput } from "./user.interface";
+import { CreateUserInput, CreateUserRecordInput } from "./user.interface";
 import bcrypt from "bcrypt";
 import { AppError, BadRequestError, NotFoundError, UnauthorizedError } from "../../utils/error";
+
+export const createUser = async (data: CreateUserRecordInput, client: any) => {
+    const hashedPassword = await bcrypt.hash(data.password, 10);
+
+    const user = await client.query(
+        `INSERT INTO users
+            (workspace_id, fullname, email, password, role, created_by)
+         VALUES ($1, $2, $3, $4, $5, $6)
+         RETURNING id, workspace_id, fullname, email, role, status, created_by, updated_by, created_at, updated_at`,
+        [
+            data.workspace_id ?? null,
+            data.fullname,
+            data.email,
+            hashedPassword,
+            data.role,
+            data.created_by ?? null
+        ]
+    );
+
+    if (!user.rows[0]) {
+        throw new BadRequestError("User not created, please try again.");
+    }
+
+    return user.rows[0];
+};
 
 export const createUserService = async (body: CreateUserInput) => {
     const client = await pool.connect();
@@ -25,18 +50,16 @@ export const createUserService = async (body: CreateUserInput) => {
 
         const role = isAdminAssigned ? "Sales Executive" : "Admin";
 
-        const hashedPassword = await bcrypt.hash(body.password, 10);
-
         const user = await client.query(
             `INSERT INTO users
                 (workspace_id, fullname, email, password, role)
              VALUES ($1, $2, $3, $4, $5)
-             RETURNING *`,
+             RETURNING id, workspace_id, fullname, email, role, status, created_at, updated_at`,
             [
                 body.workspace_id,
                 body.fullname,
                 body.email,
-                hashedPassword,
+                await bcrypt.hash(body.password, 10),
                 role
             ]
         );
@@ -96,6 +119,21 @@ export const getSingleUserOfWorkspaceService = async(workspaceId: string, target
     }
 
     return user.rows[0];
+}
+
+export const getUserByIdService = async (targetUserId: string) => {
+    const result = await pool.query(
+        `SELECT u.id, u.workspace_id, u.fullname, u.email, u.role, u.status, u.created_by, u.updated_by, u.created_at, u.updated_at,
+                wm.role as workspace_role
+         FROM users u
+         LEFT JOIN workspace_members wm ON wm.user_id = u.id AND wm.workspace_id = u.workspace_id
+         WHERE u.id = $1`,
+        [targetUserId]
+    );
+    if (!result.rows[0]) {
+        throw new NotFoundError("User not found, please try again.");
+    }
+    return result.rows[0];
 }
 
 export const updateUserDataService = async( body: any, userId: string) => {

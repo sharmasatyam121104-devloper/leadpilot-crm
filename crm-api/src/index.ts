@@ -5,7 +5,7 @@ import { connectDB } from "./config/db.config";
 
 
 import express from "express";
-const app = express();
+export const app = express();
 
 
 import cors from "cors";

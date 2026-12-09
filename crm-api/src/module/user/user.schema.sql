@@ -1,6 +1,6 @@
-CREATE TABLE users (
+CREATE TABLE IF NOT EXISTS users (
     id SERIAL PRIMARY KEY,
-    workspace_id UUID NOT NULL REFRENCE workspaces(id),
+    workspace_id UUID,
     fullname VARCHAR(255) NOT NULL,
     email VARCHAR(255) NOT NULL UNIQUE,
     password VARCHAR(255) NOT NULL,
@@ -10,6 +10,14 @@ CREATE TABLE users (
     CHECK (role IN ('Admin', 'Sales Executive')),
     status VARCHAR(50) NOT NULL DEFAULT 'Active'
     CHECK (status IN ('Active', 'Inactive')),
+    created_by INTEGER NULL REFERENCES users(id),
+    updated_by INTEGER NULL REFERENCES users(id),
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-)
+);
+
+ALTER TABLE users ALTER COLUMN workspace_id DROP NOT NULL;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS created_by INTEGER NULL REFERENCES users(id);
+ALTER TABLE users ADD COLUMN IF NOT EXISTS updated_by INTEGER NULL REFERENCES users(id);
+ALTER TABLE users ADD COLUMN IF NOT EXISTS created_at TIMESTAMPTZ NOT NULL DEFAULT NOW();
+ALTER TABLE users ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW();

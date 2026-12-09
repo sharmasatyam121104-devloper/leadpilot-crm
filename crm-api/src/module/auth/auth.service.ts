@@ -5,6 +5,9 @@ import { accessTokenPayloadInterface } from "./auth.interface";
 import crypto from "crypto";
 import { Response } from "express";
 import { AppError, BadRequestError, UnauthorizedError, NotFoundError } from "../../utils/error";
+import { createUser } from "../user/user.service";
+import { createWorkspace } from "../workspaces/workspace.service";
+import { RoleName } from "../../constants/roles";
 
 
 const genrateAccessToken = (accessTokenPayload: accessTokenPayloadInterface) => {
@@ -15,12 +18,18 @@ const genrateAccessToken = (accessTokenPayload: accessTokenPayloadInterface) => 
 
     const expiresIn = process.env.JWT_EXPIRE_TIME || "7d";
     const options: SignOptions = {
-        expiresIn: expiresIn as any 
+        expiresIn: expiresIn as any
     };
 
     const token = jwt.sign(
-        {fullname: accessTokenPayload.fullname, workspace_id: accessTokenPayload.workspace_id, userId: accessTokenPayload.userId, role: accessTokenPayload.role}, 
-        JWT_SECRET as string, 
+        {
+            id: accessTokenPayload.id,
+            name: accessTokenPayload.name,
+            email: accessTokenPayload.email,
+            workspaceId: accessTokenPayload.workspaceId,
+            role: accessTokenPayload.role
+        },
+        JWT_SECRET as string,
         options
     );
 
@@ -60,6 +69,64 @@ export const setcookies = (res: Response, access_token: string, refresh_token: s
     return 1;
 }
 
+export interface SignupWithWorkspaceInput {
+    name: string;
+    email: string;
+    password: string;
+    workspaceName: string;
+}
+
+export const signupWithWorkspaceService = async (data: SignupWithWorkspaceInput, client: any) => {
+    const existingUser = await client.query(
+        `SELECT id FROM users WHERE email = $1`,
+        [data.email]
+    );
+    if (existingUser.rows[0]) {
+        throw new BadRequestError("User already exists with this email.");
+    }
+
+    const user = await createUser(
+        {
+            fullname: data.name,
+            email: data.email,
+            password: data.password,
+            role: "Admin",
+            workspace_id: null
+        },
+        client
+    );
+
+    const workspace = await createWorkspace(
+        { name: data.workspaceName, owner_id: user.id },
+        client
+    );
+
+    await client.query(
+        `UPDATE users
+         SET workspace_id = $1,
+             updated_at = NOW()
+         WHERE id = $2`,
+        [workspace.id, user.id]
+    );
+
+    const membership = await client.query(
+        `INSERT INTO workspace_members (workspace_id, user_id, role)
+         VALUES ($1, $2, $3)
+         RETURNING *`,
+        [workspace.id, user.id, "owner"]
+    );
+
+    if (!membership.rows[0]) {
+        throw new BadRequestError("Workspace membership not created, please try again.");
+    }
+
+    return {
+        user: { ...user, workspace_id: workspace.id },
+        workspace,
+        membership: membership.rows[0]
+    };
+};
+
 export const loginService = async (email: string, password: string) => {
     const user = await pool.query("SELECT * FROM users WHERE email = $1;", [email]);
     if(!user.rows[0]) throw new UnauthorizedError('Credentials not found, please try again.');
@@ -69,11 +136,28 @@ export const loginService = async (email: string, password: string) => {
     const isPasswordMatch = await bcrypt.compare(password, user.rows[0].password);
     if(!isPasswordMatch) throw new UnauthorizedError('Credentials not found, please try again.');
 
+    const memberRoleResult = user.rows[0].workspace_id
+        ? await pool.query(
+            `SELECT role FROM workspace_members WHERE workspace_id = $1 AND user_id = $2 LIMIT 1`,
+            [user.rows[0].workspace_id, user.rows[0].id]
+        )
+        : { rows: [] };
+    const workspaceRole = memberRoleResult.rows[0]?.role as "owner" | "admin" | "member" | undefined;
+    const roleMap: Record<string, RoleName> = {
+        owner: "owner",
+        admin: "admin",
+        member: "sales_executive",
+        Admin: "admin",
+        "Sales Executive": "sales_executive"
+    };
+    const role = roleMap[workspaceRole || ""] || roleMap[user.rows[0].role] || "sales_executive";
+
     const accessTokenPayload = {
-        fullname: user.rows[0].fullname,
-        workspace_id: user.rows[0].workspace_id,
-        userId: user.rows[0].id,
-        role: user.rows[0].role
+        id: user.rows[0].id,
+        name: user.rows[0].fullname,
+        email: user.rows[0].email,
+        workspaceId: user.rows[0].workspace_id,
+        role
     };
 
     const access_token = genrateAccessToken(accessTokenPayload);
