@@ -40,7 +40,7 @@ const genrateAccessToken = (accessTokenPayload: accessTokenPayloadInterface) => 
 export const setcookies = (res: Response, access_token: string, refresh_token: string)=>{
     const req: any = (res as any).req;
     if (req && req.cookies) {
-        const allowedCookieFields = ["access_token", "refresh_token"];
+        const allowedCookieFields = ["ATLP", "RTLP"];
         const cookieKeys = Object.keys(req.cookies);
         const extraCookieFields = cookieKeys.filter((key: string) => !allowedCookieFields.includes(key));
         if (extraCookieFields.length > 0) {
@@ -76,6 +76,27 @@ export interface SignupWithWorkspaceInput {
     workspaceName: string;
 }
 
+export const clearAuthCookies = (res: Response) => {
+    const isProduction = process.env.NODE_ENV === "production";
+    const commonOptions = {
+        httpOnly: true,
+        secure: isProduction,
+        sameSite: (isProduction ? "none" : "lax") as "none" | "lax" | "strict",
+        path: "/",
+    };
+
+    res.clearCookie("ATLP", commonOptions);
+    res.clearCookie("RTLP", commonOptions);
+};
+
+export const logoutService = async (userId?: number) => {
+    if (!userId) return;
+    await pool.query(
+        "UPDATE users SET refresh_token = NULL, refresh_token_expires_at = NULL, updated_at = NOW() WHERE id = $1;",
+        [userId]
+    );
+};
+
 export const signupWithWorkspaceService = async (data: SignupWithWorkspaceInput, client: any) => {
     const existingUser = await client.query(
         `SELECT id FROM users WHERE email = $1`,
@@ -90,7 +111,7 @@ export const signupWithWorkspaceService = async (data: SignupWithWorkspaceInput,
             fullname: data.name,
             email: data.email,
             password: data.password,
-            role: "Admin",
+            role: "owner",
             workspace_id: null
         },
         client
@@ -120,10 +141,32 @@ export const signupWithWorkspaceService = async (data: SignupWithWorkspaceInput,
         throw new BadRequestError("Workspace membership not created, please try again.");
     }
 
+    const accessTokenPayload = {
+        id: user.id,
+        name: user.fullname,
+        email: user.email,
+        workspaceId: workspace.id,
+        role: "owner" as RoleName
+    };
+
+    const access_token = genrateAccessToken(accessTokenPayload);
+    if (!access_token) throw new UnauthorizedError("Credentials not found, please try again.");
+
+    const refresh_token = crypto.randomUUID();
+    const refresh_token_expires_at = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+    const refresh_token_hash = crypto.createHash("sha256").update(refresh_token).digest("hex");
+
+    await client.query(
+        "UPDATE users SET refresh_token = $1, refresh_token_expires_at = $2, updated_at = NOW() WHERE id = $3;",
+        [refresh_token_hash, refresh_token_expires_at, user.id]
+    );
+
     return {
         user: { ...user, workspace_id: workspace.id },
         workspace,
-        membership: membership.rows[0]
+        membership: membership.rows[0],
+        access_token,
+        refresh_token
     };
 };
 
@@ -132,6 +175,8 @@ export const loginService = async (email: string, password: string) => {
     if(!user.rows[0]) throw new UnauthorizedError('Credentials not found, please try again.');
 
     if(user.rows[0].status !== "Active") throw new UnauthorizedError('User account  not active, please contaact admin.');
+
+    if(!user.rows[0].workspace_id) throw new NotFoundError("Workspace not found");
 
     const isPasswordMatch = await bcrypt.compare(password, user.rows[0].password);
     if(!isPasswordMatch) throw new UnauthorizedError('Credentials not found, please try again.');

@@ -1,7 +1,7 @@
 ﻿import { Request, Response, NextFunction } from "express";
 import pool from "../../config/db.config";
-import { LoginInputInterface } from "./auth.interface";
-import { loginService, setcookies, signupWithWorkspaceService } from "./auth.service";
+import { AuthenticatedRequest, LoginInputInterface } from "./auth.interface";
+import { clearAuthCookies, loginService, logoutService, setcookies, signupWithWorkspaceService } from "./auth.service";
 import { BadRequestError } from "../../utils/error";
 
 export const signupWithWorkspaceController = async (req: Request, res: Response, next: NextFunction) => {
@@ -30,9 +30,15 @@ export const signupWithWorkspaceController = async (req: Request, res: Response,
             const data = await signupWithWorkspaceService({ name, email, password, workspaceName }, client);
             await client.query("COMMIT");
 
+            setcookies(res, data.access_token, data.refresh_token);
+
             res.status(201).json({
                 message: "Workspace and owner user created successfully.",
-                data
+                data: {
+                    user: data.user,
+                    workspace: data.workspace,
+                    membership: data.membership
+                }
             });
         } catch (err) {
             await client.query("ROLLBACK");
@@ -69,3 +75,15 @@ export const loginController = async(req: Request, res: Response, next: NextFunc
         next(error);
     }
 }
+
+export const logoutController = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+    try {
+        await logoutService(req.user?.id);
+        clearAuthCookies(res);
+        res.status(200).json({ message: "User logout successfully." });
+    } catch (error) {
+        next(error);
+    }
+}
+
+

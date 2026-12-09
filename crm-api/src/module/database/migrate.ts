@@ -8,14 +8,22 @@ const isFresh = process.argv.includes('--fresh');
 const runMigrations = async () => {
   try {
     if (isFresh && process.env.NODE_ENV === 'production') {
-        console.error('❌ BLOCKED! You cannot run --fresh in production. It will delete all data!');
+        console.error('�?O BLOCKED! You cannot run --fresh in production. It will delete all data!');
         process.exit(1);
     }
-    console.log(isFresh ? '🔥 FRESH Migration (Delete & Create)...' : '🔄 Migration Started...');
+    console.log(isFresh ? 'dY"� FRESH Migration (Delete & Create)...' : 'dY", Migration Started...');
+
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS _migrations (
+        id SERIAL PRIMARY KEY,
+        name VARCHAR(255) UNIQUE NOT NULL,
+        executed_at TIMESTAMPTZ DEFAULT NOW()
+      );
+    `);
 
     if (isFresh) {
       // saare tables delete ( _migrations ko chhod ke )
-      console.log('🗑️ Deleting all old tables...');
+      console.log('dY-`�,? Deleting all old tables...');
       await pool.query(`
         DO $$ DECLARE
           r RECORD;
@@ -26,16 +34,9 @@ const runMigrations = async () => {
         END $$;
       `);
       await pool.query('DELETE FROM _migrations');
-      console.log('✅ All old tables deleted');
+      console.log('�o. All old tables deleted');
     }
 
-    await pool.query(`
-      CREATE TABLE IF NOT EXISTS _migrations (
-        id SERIAL PRIMARY KEY,
-        name VARCHAR(255) UNIQUE NOT NULL,
-        executed_at TIMESTAMPTZ DEFAULT NOW()
-      );
-    `);
     await pool.query('CREATE EXTENSION IF NOT EXISTS "pgcrypto";');
 
     const getSqlFiles = (dir: string): string[] => {
@@ -50,7 +51,21 @@ const runMigrations = async () => {
           files.push(fullPath);
         }
       }
-      return files.sort();
+      return files.sort((a, b) => {
+        const rank = (p: string) => {
+          const name = path.basename(p).toLowerCase();
+          if (name.endsWith('.schema.sql')) {
+            if (name.includes('member')) return 1;
+            return 0;
+          }
+          if (name.includes('migration')) return 3;
+          return 2;
+        };
+        const ra = rank(a);
+        const rb = rank(b);
+        if (ra !== rb) return ra - rb;
+        return a.localeCompare(b);
+      });
     };
 
     const sqlFiles = getSqlFiles(MIGRATIONS_DIR);

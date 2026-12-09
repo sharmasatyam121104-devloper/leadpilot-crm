@@ -7,7 +7,7 @@ CREATE TABLE IF NOT EXISTS users (
     refresh_token VARCHAR(255),
     refresh_token_expires_at TIMESTAMPTZ,
     role VARCHAR(50) NOT NULL DEFAULT 'Sales Executive'
-    CHECK (role IN ('Admin', 'Sales Executive')),
+    CHECK (role IN ('owner', 'Admin', 'Sales Executive')),
     status VARCHAR(50) NOT NULL DEFAULT 'Active'
     CHECK (status IN ('Active', 'Inactive')),
     created_by INTEGER NULL REFERENCES users(id),
