@@ -17,23 +17,23 @@ export const authMiddleware = async (req: AuthenticatedRequest, res: Response, n
     try {
         const accessToken = req.cookies?.ATLP;
         if (!accessToken) {
-            throw new UnauthorizedError("Login karo pehle");
+            throw new UnauthorizedError("Please login first");
         }
 
         const jwtSecret = process.env.JWT_SECRET;
         if (!jwtSecret) {
-            throw new UnauthorizedError("Login karo pehle");
+            throw new UnauthorizedError("Please login first");
         }
 
         let decoded: AccessTokenPayload;
         try {
             decoded = jwt.verify(accessToken, jwtSecret) as AccessTokenPayload;
         } catch {
-            throw new UnauthorizedError("Login karo pehle");
+            throw new UnauthorizedError("Please login first");
         }
 
         if (!decoded?.id || !decoded?.email) {
-            throw new UnauthorizedError("Login karo pehle");
+            throw new UnauthorizedError("Please login first");
         }
 
         let workspaceRole: AuthUserPayload["workspaceRole"] = null;

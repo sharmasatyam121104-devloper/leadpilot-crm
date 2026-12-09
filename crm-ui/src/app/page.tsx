@@ -187,7 +187,7 @@ export default function HomePage() {
               Log in
             </Link>
             <Link
-              href="/register"
+              href="/create-organization"
               className="group inline-flex items-center gap-2 rounded-full bg-[#F97316] px-5 py-2.5 text-sm font-semibold text-white shadow-[0_8px_20px_rgba(249,115,22,0.25)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#EA580C] active:scale-[0.98]"
             >
               Start free trial
@@ -438,7 +438,8 @@ export default function HomePage() {
             </div>
           </div>
         </div>
-      </section>            <section className="border-b border-slate-200/70 bg-white">
+      </section>
+            <section className="border-b border-slate-200/70 bg-white">
         <div className="mx-auto grid max-w-7xl gap-8 px-6 py-10 lg:grid-cols-[1fr_auto] lg:items-center lg:px-8">
           <div>
             <p className="text-sm font-medium text-slate-500">Trusted by sales teams that care about momentum</p>
@@ -710,7 +711,8 @@ export default function HomePage() {
             </div>
           </div>
         </div>
-      </section>            <section id="workflow" className="border-b border-slate-200/70 bg-[#F8FAFC] py-24 lg:py-32">
+      </section>
+            <section id="workflow" className="border-b border-slate-200/70 bg-[#F8FAFC] py-24 lg:py-32">
         <div className="mx-auto max-w-7xl px-6 lg:px-8">
           <div className="mx-auto max-w-3xl text-center">
             <p className="inline-flex items-center rounded-full border border-sky-100 bg-sky-50 px-3 py-1 text-xs font-semibold uppercase tracking-[0.16em] text-[#0284C7]">
