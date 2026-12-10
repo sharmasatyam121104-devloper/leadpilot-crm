@@ -49,7 +49,7 @@ export const createUserService = async (body: CreateUserInput) => {
 
         const isAdminAssigned = workSpaceData.rows[0].admin_assign;
 
-        const role = isAdminAssigned ? "Sales Executive" : "Admin";
+        const role = isAdminAssigned ? "sales_executive" : "admin";
 
         const user = await client.query(
             `INSERT INTO users
@@ -94,8 +94,13 @@ export const createUserService = async (body: CreateUserInput) => {
     }
 };
 
+const SAFE_USER_COLUMNS = `id, workspace_id, fullname, email, role, status, created_by, updated_by, created_at, updated_at`;
+
 export const getAllUserOfWorkspaceService = async(workspaceId: string, yourId: string, page: number, limit: number, offset: number) => {
-    const users = await pool.query(`SELECT * FROM users WHERE workspace_id = $1 AND id != $2;`, [workspaceId, yourId]);
+    const users = await pool.query(
+        `SELECT ${SAFE_USER_COLUMNS} FROM users WHERE workspace_id = $1 AND id != $2;`,
+        [workspaceId, yourId]
+    );
     if(!users.rows[0]){
         throw new NotFoundError('User not found, please try again.');
     }
@@ -114,7 +119,10 @@ export const getAllUserOfWorkspaceService = async(workspaceId: string, yourId: s
 }
 
 export const getSingleUserOfWorkspaceService = async(workspaceId: string, targetUserId: string) => {
-    const user = await pool.query(`SELECT * FROM users WHERE workspace_id = $1 AND id = $2;`, [workspaceId, targetUserId]);
+    const user = await pool.query(
+        `SELECT ${SAFE_USER_COLUMNS} FROM users WHERE workspace_id = $1 AND id = $2;`,
+        [workspaceId, targetUserId]
+    );
     if(!user.rows[0]){
         throw new NotFoundError('User not found, please try again.');
     }
@@ -146,7 +154,11 @@ export const updateUserDataService = async( body: any, userId: string) => {
     if(fullname){ setParts.push("fullname = $"+(setParts.length+1)); value.push(fullname); }
     if(mobile){ setParts.push("mobile = $"+(setParts.length+1)); value.push(mobile); }
 
-    const upadtedUser =  await pool.query(`UPDATE users SET ${setParts.join(", ")} WHERE id = $${value.length+1} RETURNING *;`, [...value, userId]);
+        const upadtedUser = await pool.query(
+        `UPDATE users SET ${setParts.join(", ")} WHERE id = $${value.length + 1}
+         RETURNING id, workspace_id, fullname, email, role, status, created_by, updated_by, created_at, updated_at;`,
+        [...value, userId]
+    );
     if(!upadtedUser.rows[0]){
         throw new NotFoundError('User not updated, please try again.');
     }
@@ -156,7 +168,11 @@ export const updateUserDataService = async( body: any, userId: string) => {
 
 
 export const ChangeUserStatusService = async(status: string, userId: string) => {
-    const upadtedUser =  await pool.query(`UPDATE users SET status = $1 WHERE id = $2 RETURNING *;`, [status, userId]);
+    const upadtedUser = await pool.query(
+        `UPDATE users SET status = $1 WHERE id = $2
+         RETURNING id, workspace_id, fullname, email, role, status, created_by, updated_by, created_at, updated_at;`,
+        [status, userId]
+    );
     if(!upadtedUser.rows[0]){
         throw new NotFoundError('User not updated, please try again.');
     }

@@ -1,4 +1,4 @@
-import fs from 'fs';
+﻿import fs from 'fs';
 import path from 'path';
 import pool from '../../config/db.config.js';
 
@@ -8,10 +8,10 @@ const isFresh = process.argv.includes('--fresh');
 const runMigrations = async () => {
   try {
     if (isFresh && process.env.NODE_ENV === 'production') {
-        console.error('�?O BLOCKED! You cannot run --fresh in production. It will delete all data!');
+        console.error('ï¿½?O BLOCKED! You cannot run --fresh in production. It will delete all data!');
         process.exit(1);
     }
-    console.log(isFresh ? 'dY"� FRESH Migration (Delete & Create)...' : 'dY", Migration Started...');
+    console.log(isFresh ? 'dY"ï¿½ FRESH Migration (Delete & Create)...' : 'dY", Migration Started...');
 
     await pool.query(`
       CREATE TABLE IF NOT EXISTS _migrations (
@@ -23,7 +23,7 @@ const runMigrations = async () => {
 
     if (isFresh) {
       // saare tables delete ( _migrations ko chhod ke )
-      console.log('dY-`�,? Deleting all old tables...');
+      console.log('dY-`ï¿½,? Deleting all old tables...');
       await pool.query(`
         DO $$ DECLARE
           r RECORD;
@@ -34,7 +34,7 @@ const runMigrations = async () => {
         END $$;
       `);
       await pool.query('DELETE FROM _migrations');
-      console.log('�o. All old tables deleted');
+      console.log('ï¿½o. All old tables deleted');
     }
 
     await pool.query('CREATE EXTENSION IF NOT EXISTS "pgcrypto";');
@@ -79,13 +79,13 @@ const runMigrations = async () => {
       );
 
       if (!isFresh && alreadyRan.rows[0]) {
-        console.log(`�?- Skipped (already ran): ${fileName}`);
+        console.log(`ï¿½?- Skipped (already ran): ${fileName}`);
         continue;
       }
 
-      const sql = fs.readFileSync(filePath, 'utf-8');
+      const sql = fs.readFileSync(filePath, 'utf-8').replace(/^\uFEFF/, '');
 
-      console.log(`�-�,? Running: ${fileName}`);
+      console.log(`ï¿½-ï¿½,? Running: ${fileName}`);
       await pool.query(sql);
 
       await pool.query(`
@@ -93,12 +93,12 @@ const runMigrations = async () => {
         ON CONFLICT (name) DO UPDATE SET executed_at = NOW()
       `, [fileName]);
 
-      console.log(`�o. Done: ${fileName}`);
+      console.log(`ï¿½o. Done: ${fileName}`);
     }
 
-    console.log('🎉 All Tables Re-Created! Fresh!');
+    console.log('ðŸŽ‰ All Tables Re-Created! Fresh!');
   } catch (error: any) {
-    console.error('❌ Failed:', error.message);
+    console.error('âŒ Failed:', error.message);
   } finally {
     await pool.end();
   }

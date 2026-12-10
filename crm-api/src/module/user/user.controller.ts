@@ -55,15 +55,6 @@ export const createUserController = async (req: AuthenticatedRequest, res: Respo
             throw new ForbiddenError("Tu sirf apne se neeche wale role ko bana sakta hai");
         }
 
-        const roleDbMap: Record<RoleName, "Admin" | "Sales Executive"> = {
-            owner: "Admin",
-            admin: "Admin",
-            sales_manager: "Sales Executive",
-            team_lead: "Sales Executive",
-            sales_executive: "Sales Executive",
-            support: "Sales Executive"
-        };
-
         const client = await pool.connect();
         try {
             await client.query("BEGIN");
@@ -74,7 +65,7 @@ export const createUserController = async (req: AuthenticatedRequest, res: Respo
                     fullname,
                     email,
                     password,
-                    role: roleDbMap[newUserRole],
+                    role: newUserRole,
                     created_by: myId
                 },
                 client
@@ -84,7 +75,7 @@ export const createUserController = async (req: AuthenticatedRequest, res: Respo
                 `INSERT INTO workspace_members (workspace_id, user_id, role)
                  VALUES ($1, $2, $3)
                  ON CONFLICT (workspace_id, user_id) DO NOTHING`,
-                [myWorkspaceId, user.id, newUserRole === "owner" || newUserRole === "admin" ? newUserRole : "member"]
+                [myWorkspaceId, user.id, newUserRole]
             );
 
             await client.query("COMMIT");
@@ -147,9 +138,8 @@ export const getSingleUserOfWorkspaceController = async (req: AuthenticatedReque
         }
 
         const targetUser = await getUserByIdService(targetUserId);
-        const targetRole = (targetUser.workspace_role === "owner" || targetUser.workspace_role === "admin")
-            ? targetUser.workspace_role
-            : (targetUser.role === "owner" ? "owner" : targetUser.role === "Admin" ? "admin" : "sales_executive");
+        const targetRole = (targetUser.workspace_role as RoleName | undefined)
+            || (targetUser.role as RoleName);
 
         const allowed = canViewUser(
             { id: req.user.id, workspaceId: req.user.workspaceId, role: req.user.role },

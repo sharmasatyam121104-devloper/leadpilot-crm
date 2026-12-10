@@ -86,4 +86,12 @@ export const logoutController = async (req: AuthenticatedRequest, res: Response,
     }
 }
 
+export const meController = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+    try {
+        res.status(200).json({ message: "User fetched successfully.", data: req.user ?? null });
+    } catch (error) {
+        next(error);
+    }
+}
+
 

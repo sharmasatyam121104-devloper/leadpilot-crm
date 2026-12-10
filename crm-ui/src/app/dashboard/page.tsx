@@ -1,6 +1,7 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import { ArrowUpRight, BarChart3, Kanban, Plus, Users } from "lucide-react";
 import { Logo } from "@/components/logo";
+import LogoutButton from "@/components/logout-button";
 
 const stats = [
   { label: "Total leads", value: "248", change: "+12% this week", icon: Users },
@@ -23,6 +24,7 @@ export default function DashboardPage() {
               <Plus className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
               <span className="hidden sm:inline">Add lead</span>
             </button>
+            <LogoutButton className="hidden sm:inline-flex" />
             <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#0B192C] text-xs font-semibold text-white">
               JR
             </div>
@@ -41,13 +43,16 @@ export default function DashboardPage() {
               Here&apos;s what&apos;s happening with your pipeline today.
             </p>
           </div>
-          <Link
-            href="/"
-            className="group inline-flex w-fit items-center gap-2 text-sm font-semibold text-[#0284C7] transition-colors duration-200 hover:text-[#0369A1]"
-          >
-            View website
-            <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" strokeWidth={2} aria-hidden="true" />
-          </Link>
+          <div className="flex items-center gap-4">
+            <LogoutButton className="sm:hidden" />
+            <Link
+              href="/"
+              className="group inline-flex w-fit items-center gap-2 text-sm font-semibold text-[#0284C7] transition-colors duration-200 hover:text-[#0369A1]"
+            >
+              View website
+              <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" strokeWidth={2} aria-hidden="true" />
+            </Link>
+          </div>
         </div>
 
         <div className="mt-8 grid gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
