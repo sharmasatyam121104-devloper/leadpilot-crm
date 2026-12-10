@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import {
@@ -117,7 +117,7 @@ const aiInsights = [
   {
     name: "Rahul Mehta",
     company: "Acme Technologies",
-    note: "Proposal opened 3 times · No reply in 2 days",
+    note: "Proposal opened 3 times Â· No reply in 2 days",
     action: "Send follow-up",
     priority: "High priority",
     priorityClass: "bg-orange-50 text-[#EA580C] border-orange-100",
@@ -125,7 +125,7 @@ const aiInsights = [
   {
     name: "Anjali Deshpande",
     company: "Brightwave Labs",
-    note: "Demo completed yesterday · Next step not booked",
+    note: "Demo completed yesterday Â· Next step not booked",
     action: "Book meeting",
     priority: "Due today",
     priorityClass: "bg-sky-50 text-[#0284C7] border-sky-100",
@@ -187,7 +187,7 @@ export default function HomePage() {
               Log in
             </Link>
             <Link
-              href="/create-organization"
+              href="/create-workspace"
               className="group inline-flex items-center gap-2 rounded-full bg-[#F97316] px-5 py-2.5 text-sm font-semibold text-white shadow-[0_8px_20px_rgba(249,115,22,0.25)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#EA580C] active:scale-[0.98]"
             >
               Start free trial
@@ -417,7 +417,7 @@ export default function HomePage() {
                             <div key={stage.label}>
                               <div className="mb-1.5 flex items-center justify-between text-xs">
                                 <span className="font-medium text-slate-600">{stage.label}</span>
-                                <span className="text-slate-400">{stage.count} <span className="text-slate-300">·</span> {stage.amount}</span>
+                                <span className="text-slate-400">{stage.count} <span className="text-slate-300">Â·</span> {stage.amount}</span>
                               </div>
                               <div className="h-2 overflow-hidden rounded-full bg-slate-100">
                                 <div className={`h-full rounded-full ${stage.color}`} style={{ width: stage.width }} />
@@ -561,9 +561,9 @@ export default function HomePage() {
 
               <div className="mt-8 space-y-3">
                 {[
-                  { title: "Call Rahul Mehta", meta: "Acme Technologies · Due 10:30 AM", done: false },
-                  { title: "Send proposal to Brightwave", meta: "Brightwave Labs · Due 1:00 PM", done: false },
-                  { title: "Log demo notes", meta: "Summit Group · Completed", done: true },
+                  { title: "Call Rahul Mehta", meta: "Acme Technologies Â· Due 10:30 AM", done: false },
+                  { title: "Send proposal to Brightwave", meta: "Brightwave Labs Â· Due 1:00 PM", done: false },
+                  { title: "Log demo notes", meta: "Summit Group Â· Completed", done: true },
                 ].map((task) => (
                   <div key={task.title} className="flex items-start gap-3 rounded-xl border border-slate-200/80 bg-slate-50/60 p-3.5">
                     <span className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${task.done ? "border-emerald-200 bg-emerald-50 text-emerald-600" : "border-slate-300 bg-white text-transparent"}`}>
@@ -829,7 +829,7 @@ export default function HomePage() {
           </div>
 
           <div className="mt-8 flex flex-col items-start justify-between gap-4 border-t border-slate-200/80 pt-6 text-sm text-slate-500 sm:flex-row sm:items-center">
-            <p>© {year} LeadPilot. All rights reserved.</p>
+            <p>Â© {year} LeadPilot. All rights reserved.</p>
             <div className="flex items-center gap-5">
               <span className="transition-colors duration-200 hover:text-[#0B192C]">Privacy</span>
               <span className="transition-colors duration-200 hover:text-[#0B192C]">Terms</span>
@@ -840,3 +840,4 @@ export default function HomePage() {
     </main>
   );
 }
+

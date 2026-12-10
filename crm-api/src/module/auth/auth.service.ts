@@ -38,16 +38,6 @@ const genrateAccessToken = (accessTokenPayload: accessTokenPayloadInterface) => 
 
 
 export const setcookies = (res: Response, access_token: string, refresh_token: string)=>{
-    const req: any = (res as any).req;
-    if (req && req.cookies) {
-        const allowedCookieFields = ["ATLP", "RTLP"];
-        const cookieKeys = Object.keys(req.cookies);
-        const extraCookieFields = cookieKeys.filter((key: string) => !allowedCookieFields.includes(key));
-        if (extraCookieFields.length > 0) {
-            throw new BadRequestError("Extra fields not allowed: " + extraCookieFields.join(", "));
-        }
-    }
-
     const isProduction = process.env.NODE_ENV === "production";
     const commonOptions = {
         httpOnly: true,
@@ -171,7 +161,11 @@ export const signupWithWorkspaceService = async (data: SignupWithWorkspaceInput,
 };
 
 export const loginService = async (email: string, password: string) => {
-    const user = await pool.query("SELECT * FROM users WHERE email = $1;", [email]);
+    const user = await pool.query(
+        `SELECT id, workspace_id, fullname, email, password, role, status
+         FROM users WHERE email = $1;`,
+        [email]
+    );
     if(!user.rows[0]) throw new UnauthorizedError('Credentials not found, please try again.');
 
     if(user.rows[0].status !== "Active") throw new UnauthorizedError('User account  not active, please contaact admin.');
@@ -187,15 +181,8 @@ export const loginService = async (email: string, password: string) => {
             [user.rows[0].workspace_id, user.rows[0].id]
         )
         : { rows: [] };
-    const workspaceRole = memberRoleResult.rows[0]?.role as "owner" | "admin" | "member" | undefined;
-    const roleMap: Record<string, RoleName> = {
-        owner: "owner",
-        admin: "admin",
-        member: "sales_executive",
-        Admin: "admin",
-        "Sales Executive": "sales_executive"
-    };
-    const role = roleMap[workspaceRole || ""] || roleMap[user.rows[0].role] || "sales_executive";
+    const workspaceRole = memberRoleResult.rows[0]?.role as RoleName | undefined;
+    const role = workspaceRole || (user.rows[0].role as RoleName) || "sales_executive";
 
     const accessTokenPayload = {
         id: user.rows[0].id,

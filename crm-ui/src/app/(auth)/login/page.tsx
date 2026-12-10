@@ -1,8 +1,47 @@
+"use client";
+
 import Link from "next/link";
 import { ArrowRight, Mail, Lock } from "lucide-react";
 import { Logo } from "@/components/logo";
+import { useToast } from "@/components/ui/toast";
+import { useState } from "react";
+import clientCatchError from "@/lib/clientCatchError";
+import { api } from "@/lib/api";
+import { useRouter } from "next/navigation";
 
 export default function LoginPage() {
+
+  const { success, warning } = useToast();
+  const [loginInuptData, setLoginInputData] = useState<{ email: string; password: string } | null>(null);
+  const [loading, setLoading] = useState(false);
+  const router = useRouter();
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    const data = {
+      email: formData.get("email"),
+      password: formData.get("password"),
+    };
+    if (!data.email || !data.password) {
+      warning("Please fill in both email and password fields.");
+      return;
+    }
+    setLoginInputData({ email: data.email.toString(), password: data.password.toString() });
+
+    try {
+      setLoading(true);
+      await api.post("/auth/login", loginInuptData);
+      success("Login successful! Redirecting to dashboard...");
+      router.push("/dashboard");
+    } 
+    catch (err) {
+      clientCatchError(err || "An error occurred while logging in. Please try again.");
+    }
+    finally {
+      setLoading(false);
+    }
+
+  };
   return (
     <main className="min-h-screen bg-[#F8FAFC] text-[#0B192C]">
       <div className="grid min-h-screen lg:grid-cols-2">
@@ -18,7 +57,7 @@ export default function LoginPage() {
               Enter your email and password to access your workspace.
             </p>
 
-            <form className="mt-10 space-y-5">
+            <form className="mt-10 space-y-5" onSubmit={handleSubmit}>
               <div>
                 <label htmlFor="email" className="block text-sm font-medium text-[#0B192C]">
                   Work email
@@ -63,9 +102,10 @@ export default function LoginPage() {
 
               <button
                 type="submit"
+                disabled={loading}
                 className="group inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#F97316] px-6 py-3.5 text-[15px] font-semibold text-white shadow-[0_10px_24px_rgba(249,115,22,0.28)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#EA580C] active:scale-[0.98]"
               >
-                Log in
+                {loading ? "Logging in..." : "Log in"}
                 <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" strokeWidth={2} aria-hidden="true" />
               </button>
             </form>

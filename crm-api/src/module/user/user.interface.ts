@@ -6,7 +6,7 @@ export interface User {
   password: string;
   refresh_token: string | null;
   refresh_token_expires_at: Date | null;
-  role: 'owner' | 'Admin' | 'Sales Executive';
+  role: 'owner' | 'admin' | 'sales_manager' | 'team_lead' | 'sales_executive' | 'support';
   status: 'Active' | 'Inactive';
   created_by: number | null;
   updated_by: number | null;
@@ -26,7 +26,7 @@ export interface CreateUserRecordInput {
   fullname: string;
   email: string;
   password: string;
-  role: 'owner' | 'Admin' | 'Sales Executive';
+  role: 'owner' | 'admin' | 'sales_manager' | 'team_lead' | 'sales_executive' | 'support';
   created_by?: number | null;
 }
 
