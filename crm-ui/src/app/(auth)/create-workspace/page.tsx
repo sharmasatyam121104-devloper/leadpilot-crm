@@ -8,6 +8,7 @@ import clientCatchError from "@/lib/clientCatchError";
 import { useState } from "react";
 import { useToast } from "@/components/ui/toast";
 import { useRouter } from "next/navigation";
+import { useAuth } from "@/context/auth-context";
 
 type WorkspaceInputData = {
   name: string;
@@ -27,6 +28,7 @@ export default function CreateWorkspacePage() {
 
   const [loading, setLoading] = useState(false);
   const router = useRouter();
+  const { refreshUser } = useAuth();
 
   const {success, error} = useToast()
   
@@ -61,6 +63,7 @@ export default function CreateWorkspacePage() {
     setLoading(true);
     try {
       await api.post("/auth/signup-with-workspace", payload);
+      await refreshUser();
       success("Workspace created successfully!");
       router.push("/dashboard");
     } 

@@ -21,6 +21,7 @@ import {
   Users,
 } from "lucide-react";
 import { Logo } from "@/components/logo";
+import { useAuth } from "@/context/auth-context";
 
 const navLinks = [
   { label: "Product", href: "#product" },
@@ -160,6 +161,7 @@ function Sparkline() {
 
 export default function HomePage() {
   const year = 2026;
+  const { isLoggedIn, loading } = useAuth();
 
   return (
     <main className="min-h-screen bg-white text-[#0B192C]">
@@ -180,19 +182,31 @@ export default function HomePage() {
           </div>
 
           <div className="flex items-center gap-3">
-            <Link
-              href="/login"
-              className="hidden rounded-full px-4 py-2 text-sm font-semibold text-[#0B192C] transition-all duration-200 hover:bg-slate-50 sm:inline-flex"
-            >
-              Log in
-            </Link>
-            <Link
-              href="/create-workspace"
-              className="group inline-flex items-center gap-2 rounded-full bg-[#F97316] px-5 py-2.5 text-sm font-semibold text-white shadow-[0_8px_20px_rgba(249,115,22,0.25)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#EA580C] active:scale-[0.98]"
-            >
-              Start free trial
-              <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" strokeWidth={2} aria-hidden="true" />
-            </Link>
+            {!loading && isLoggedIn ? (
+              <Link
+                href="/dashboard"
+                className="group inline-flex items-center gap-2 rounded-full bg-[#0284C7] px-5 py-2.5 text-sm font-semibold text-white shadow-[0_8px_20px_rgba(2,132,199,0.22)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#0369A1] active:scale-[0.98]"
+              >
+                Go to dashboard
+                <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" strokeWidth={2} aria-hidden="true" />
+              </Link>
+            ) : (
+              <>
+                <Link
+                  href="/login"
+                  className="hidden rounded-full px-4 py-2 text-sm font-semibold text-[#0B192C] transition-all duration-200 hover:bg-slate-50 sm:inline-flex"
+                >
+                  Log in
+                </Link>
+              <Link
+                href={!loading && isLoggedIn ? "/dashboard" : "/create-workspace"}
+                className="group inline-flex items-center justify-center gap-2 rounded-full bg-[#F97316] px-7 py-3.5 text-[15px] font-semibold text-white shadow-[0_10px_24px_rgba(249,115,22,0.28)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#EA580C] active:scale-[0.98]"
+              >
+                {!loading && isLoggedIn ? "Go to dashboard" : "Start free trial"}
+                <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" strokeWidth={2} aria-hidden="true" />
+              </Link>
+              </>
+            )}
           </div>
         </nav>
       </header>
@@ -823,8 +837,14 @@ export default function HomePage() {
               <a href="#product" className="transition-colors duration-200 hover:text-[#0B192C]">Product</a>
               <a href="#features" className="transition-colors duration-200 hover:text-[#0B192C]">Features</a>
               <a href="#workflow" className="transition-colors duration-200 hover:text-[#0B192C]">Workflow</a>
-              <Link href="/login" className="transition-colors duration-200 hover:text-[#0B192C]">Log in</Link>
-              <Link href="/register" className="transition-colors duration-200 hover:text-[#0284C7]">Get started</Link>
+              {!loading && isLoggedIn ? (
+                <Link href="/dashboard" className="transition-colors duration-200 hover:text-[#0284C7]">Go to dashboard</Link>
+              ) : (
+                <>
+                  <Link href="/login" className="transition-colors duration-200 hover:text-[#0B192C]">Log in</Link>
+                  <Link href="/create-workspace" className="transition-colors duration-200 hover:text-[#0284C7]">Get started</Link>
+                </>
+              )}
             </div>
           </div>
 
