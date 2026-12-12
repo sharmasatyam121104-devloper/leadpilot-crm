@@ -1,4 +1,6 @@
-﻿import { Building2, Camera } from "lucide-react";
+﻿export const instant = false;
+
+import { Building2, Camera } from "lucide-react";
 
 export default function WorkspaceSettingsPage() {
   return (
@@ -44,3 +46,4 @@ export default function WorkspaceSettingsPage() {
     </div>
   );
 }
+

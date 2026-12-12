@@ -1,4 +1,6 @@
-﻿import { ChevronDown, Plus } from "lucide-react";
+﻿export const instant = false;
+
+import { ChevronDown, Plus } from "lucide-react";
 
 const teamMembers = [
   { name: "Satyam Sharma", email: "satyam@leadpilot.com", role: "Owner" },
@@ -48,3 +50,4 @@ export default function TeamSettingsPage() {
     </div>
   );
 }
+
