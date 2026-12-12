@@ -30,6 +30,7 @@ import WorkSpaceRouter from "./module/workspaces/workspace.routes";
 import UserRouter from "./module/user/user.routes";
 import AuthRouter from "./module/auth/auth.routes";
 import { errorHandler } from "./middlewares/errorHandler.middleware";
+import { ApiResponse } from "./utils/apiResponse";
 
 
 
@@ -38,10 +39,7 @@ app.use('/user', UserRouter);
 app.use('/auth', AuthRouter);
 
 app.get("/", (_req, res) => {
-  res.status(200).json({
-    success: true,
-    message: "crm-api is running successfully",
-  });
+  return ApiResponse(res, 200, "crm-api is running successfully", null);
 });
 
 app.use(errorHandler);
