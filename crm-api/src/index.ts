@@ -29,6 +29,8 @@ app.use(cookieParser());
 import WorkSpaceRouter from "./module/workspaces/workspace.routes";
 import UserRouter from "./module/user/user.routes";
 import AuthRouter from "./module/auth/auth.routes";
+import CustomerRouter from "./module/customer/customer.routes";
+import LeadRouter from "./module/lead/lead.routes";
 import { errorHandler } from "./middlewares/errorHandler.middleware";
 import { ApiResponse } from "./utils/apiResponse";
 
@@ -37,6 +39,8 @@ import { ApiResponse } from "./utils/apiResponse";
 app.use("/workspaces", WorkSpaceRouter);
 app.use('/user', UserRouter);
 app.use('/auth', AuthRouter);
+app.use('/api/customers', CustomerRouter);
+app.use('/api/leads', LeadRouter);
 
 app.get("/", (_req, res) => {
   return ApiResponse(res, 200, "crm-api is running successfully", null);
