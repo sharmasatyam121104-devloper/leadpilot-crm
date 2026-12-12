@@ -1,46 +1,17 @@
 ﻿"use client";
 
 import {
-  BarChart3,
-  Bell,
-  Calendar,
   CalendarClock,
   CheckCircle2,
   ChevronDown,
   ChevronRight,
-  CircleDollarSign,
   Clock3,
-  HelpCircle,
-  LayoutDashboard,
-  LogOut,
-  Mail,
-  Menu,
   Plane,
   Plus,
-  Route,
-  Search,
-  Settings,
   TrendingUp,
-  Users,
-  X,
 } from "lucide-react";
 import { useState } from "react";
 import { useAuth } from "@/context/auth-context";
-import { useRouter } from "next/navigation";
-import { useToast } from "@/components/ui/toast";
-import clientCatchError from "@/lib/clientCatchError";
-import { Logo } from "@/components/logo";
-
-const navItems = [
-  { label: "Dashboard", icon: LayoutDashboard, active: true },
-  { label: "Sales Pipeline", icon: BarChart3, active: false },
-  { label: "Leads & Contacts", icon: Users, active: false },
-  { label: "Flight Paths", sub: "Automations", icon: Route, active: false },
-  { label: "Deals", icon: CircleDollarSign, active: false },
-  { label: "Email & Calls", icon: Mail, active: false },
-  { label: "Analytics & Reports", icon: TrendingUp, active: false },
-  { label: "Settings", icon: Settings, active: false },
-];
 
 const kpis = [
   {
@@ -350,241 +321,16 @@ function RevenueChart() {
 }
 
 export default function DashboardPage() {
-  const { user, logout, refreshUser } = useAuth();
-  const router = useRouter();
-  const { success, error } = useToast();
-  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const { user } = useAuth();
   const [taskState, setTaskState] = useState(tasks);
-  const [loggingOut, setLoggingOut] = useState(false);
-
   const displayName = user?.name?.trim() || "Satyam Sharma";
   const firstName = displayName.split(" ")[0] || "Satyam";
-  const roleLabel =
-    user?.role === "owner" ? "Flight Lead" : user?.role?.replace(/_/g, " ") || "Flight Lead";
-  const initials =
-    displayName
-      .split(" ")
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((p) => p[0]?.toUpperCase())
-      .join("") || "SS";
-
-  const handleLogout = async () => {
-    setLoggingOut(true);
-    try {
-      const ok = await logout();
-      if (!ok) throw new Error("Logout failed");
-      await refreshUser();
-      success("Logged out successfully.");
-      router.push("/login");
-      router.refresh();
-    } catch (err) {
-      error(clientCatchError(err));
-    } finally {
-      setLoggingOut(false);
-    }
-  };
-
   const toggleTask = (title: string) => {
-    setTaskState((prev) =>
-      prev.map((t) => (t.title === title ? { ...t, done: !t.done } : t))
-    );
+    setTaskState((prev) => prev.map((t) => (t.title === title ? { ...t, done: !t.done } : t)));
   };
-
-  const SidebarContent = (
-    <div className="flex h-full flex-col bg-[#0B192C] select-none">
-      <div className="flex h-[76px] shrink-0 items-center border-b border-white/[0.08] px-4 py-3">
-        <Logo priority className="h-full w-auto max-w-full rounded-lg bg-white px-11 py-2 object-contain" width={100} height={30} />
-      </div>
-
-      {/* Navigation */}
-      <nav className="flex-1 overflow-y-auto px-3.5 py-5">
-        <p className="px-3 pb-2.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400/70">
-          Flight Deck
-        </p>
-        <div className="space-y-1">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            return (
-              <button
-                key={item.label}
-                type="button"
-                className={`group relative flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[13.5px] transition-all duration-200 ${
-                  item.active
-                    ? "bg-gradient-to-r from-[#0284C7]/25 via-[#0284C7]/12 to-transparent text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
-                    : "text-slate-300/85 hover:bg-white/[0.05] hover:text-white"
-                }`}
-              >
-                {item.active ? (
-                  <span
-                    className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r-full bg-[#38BDF8] shadow-[0_0_10px_#38BDF8]"
-                    aria-hidden="true"
-                  />
-                ) : null}
-                <Icon
-                  className={`h-[18px] w-[18px] shrink-0 transition-colors ${
-                    item.active
-                      ? "text-[#38BDF8]"
-                      : "text-slate-400 group-hover:text-slate-200"
-                  }`}
-                  strokeWidth={1.75}
-                  aria-hidden="true"
-                />
-                <span className="min-w-0 flex-1">
-                  <span className={`block truncate ${item.active ? "font-semibold" : "font-medium"}`}>
-                    {item.label}
-                  </span>
-                  {item.sub ? (
-                    <span className="block text-[10.5px] font-normal text-slate-400/80">
-                      {item.sub}
-                    </span>
-                  ) : null}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </nav>
-
-      {/* Clean Bottom Action (Workspace Quota Removed) */}
-      <div className="border-t border-white/[0.08] p-4">
-        <button
-          type="button"
-          className="group inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#FF8500] px-4 py-3 text-sm font-semibold text-white shadow-[0_8px_20px_rgba(255,133,0,0.28)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#F97316] active:scale-[0.98]"
-        >
-          <Plus
-            className="h-4 w-4 transition-transform duration-200 group-hover:rotate-90"
-            strokeWidth={2.25}
-            aria-hidden="true"
-          />
-          New Lead
-        </button>
-      </div>
-    </div>
-  );
 
   return (
-    <div className="flex h-screen overflow-hidden bg-[#F6F8FB] text-[#0B192C]">
-      {/* Desktop Sidebar */}
-      <aside className="hidden w-[250px] shrink-0 border-r border-slate-800/60 bg-[#0B192C] lg:block">
-        {SidebarContent}
-      </aside>
-
-      {/* Mobile Drawer */}
-      {mobileNavOpen ? (
-        <div className="fixed inset-0 z-50 lg:hidden">
-          <button
-            type="button"
-            className="absolute inset-0 bg-[#0B192C]/50 backdrop-blur-xs"
-            aria-label="Close menu"
-            onClick={() => setMobileNavOpen(false)}
-          />
-          <aside className="absolute inset-y-0 left-0 w-[272px] max-w-[85vw] bg-[#0B192C] shadow-2xl">
-            <button
-              type="button"
-              onClick={() => setMobileNavOpen(false)}
-              className="absolute right-3 top-4 z-10 rounded-lg p-2 text-slate-300 hover:bg-white/10 hover:text-white"
-              aria-label="Close menu"
-            >
-              <X className="h-5 w-5" strokeWidth={1.75} />
-            </button>
-            {SidebarContent}
-          </aside>
-        </div>
-      ) : null}
-
-      {/* Main Content Shell */}
-      <div className="flex min-w-0 flex-1 flex-col">
-        {/* Top Navbar */}
-        <header className="sticky top-0 z-30 flex h-[70px] shrink-0 items-center gap-4 border-b border-slate-200/80 bg-white/95 px-4 backdrop-blur-md sm:px-6 lg:px-8">
-          <button
-            type="button"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200/80 bg-white text-slate-600 hover:bg-slate-50 lg:hidden"
-            onClick={() => setMobileNavOpen(true)}
-            aria-label="Open menu"
-          >
-            <Menu className="h-5 w-5" strokeWidth={1.75} />
-          </button>
-
-          {/* Search */}
-          <div className="relative hidden min-w-0 flex-1 md:block md:max-w-sm lg:max-w-md">
-            <Search
-              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
-              strokeWidth={1.75}
-              aria-hidden="true"
-            />
-            <input
-              type="text"
-              placeholder="Search leads, deals, tasks..."
-              className="w-full rounded-xl border border-slate-200/80 bg-slate-50/70 py-2 pl-10 pr-4 text-sm text-[#0B192C] outline-hidden transition-all duration-200 placeholder:text-slate-400 focus:border-[#0284C7] focus:bg-white focus:ring-4 focus:ring-sky-500/10"
-            />
-          </div>
-
-          {/* Center Status Pill */}
-          <div className="hidden flex-1 justify-center xl:flex">
-            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200/80 bg-emerald-50/90 px-3.5 py-1.5 text-xs font-semibold text-emerald-700">
-              <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
-              </span>
-              Pilot Status: Active <span className="text-emerald-400">•</span> Q4 Pipeline on Track
-            </div>
-          </div>
-
-          {/* Right Utilities, User Profile & Clear Logout Button */}
-          <div className="ml-auto flex items-center gap-2 sm:gap-2.5">
-            <button
-              type="button"
-              className="relative inline-flex h-9.5 w-9.5 items-center justify-center rounded-xl border border-slate-200/80 bg-white text-slate-500 transition-all duration-200 hover:bg-slate-50 hover:text-[#0B192C]"
-              aria-label="Notifications"
-            >
-              <Bell className="h-4 w-4" strokeWidth={1.75} />
-              <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-[#FF8500] ring-2 ring-white" />
-            </button>
-            <button
-              type="button"
-              className="hidden h-9.5 w-9.5 items-center justify-center rounded-xl border border-slate-200/80 bg-white text-slate-500 transition-all duration-200 hover:bg-slate-50 hover:text-[#0B192C] sm:inline-flex"
-              aria-label="Calendar"
-            >
-              <Calendar className="h-4 w-4" strokeWidth={1.75} />
-            </button>
-            <button
-              type="button"
-              className="hidden h-9.5 w-9.5 items-center justify-center rounded-xl border border-slate-200/80 bg-white text-slate-500 transition-all duration-200 hover:bg-slate-50 hover:text-[#0B192C] sm:inline-flex"
-              aria-label="Help"
-            >
-              <HelpCircle className="h-4 w-4" strokeWidth={1.75} />
-            </button>
-
-            <div className="mx-1 hidden h-7 w-px bg-slate-200/80 sm:block" aria-hidden="true" />
-
-            <div className="flex items-center gap-3">
-              <div className="flex items-center gap-2.5">
-                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-[#0B192C] to-[#1E3A5F] text-xs font-bold text-white ring-2 ring-slate-100">
-                  {initials}
-                </div>
-                <div className="hidden leading-tight md:block">
-                  <p className="text-[13.5px] font-semibold text-[#0B192C]">{displayName}</p>
-                  <p className="text-[11px] font-medium text-slate-500 capitalize">{roleLabel}</p>
-                </div>
-              </div>
-
-              {/* Explicit, High-Visibility Logout Button */}
-              <button
-                type="button"
-                onClick={handleLogout}
-                disabled={loggingOut}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200/80 bg-rose-50/70 px-3 py-2 text-xs font-semibold text-rose-600 transition-all duration-200 hover:border-rose-300 hover:bg-rose-100/80 hover:text-rose-700 active:scale-[0.98] disabled:opacity-60"
-              >
-                <LogOut className="h-3.5 w-3.5" strokeWidth={2} />
-                <span>{loggingOut ? "Logging out..." : "Logout"}</span>
-              </button>
-            </div>
-          </div>
-        </header>
-
-        {/* Scrollable Workspace */}
-        <main className="flex-1 overflow-y-auto">
+        <div className="flex-1 overflow-y-auto">
           <div className="mx-auto max-w-[1520px] space-y-6 px-4 py-6 sm:px-6 lg:px-8">
             {/* Welcome & Quick Controls */}
             <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
@@ -597,7 +343,7 @@ export default function DashboardPage() {
                 </h1>
                 <p className="mt-1 text-sm text-slate-500">
                   Here&apos;s your sales flight plan for today{" "}
-                  <span className="mx-1.5 text-slate-300">•</span>
+                  <span className="mx-1.5 text-slate-300">â€¢</span>
                   <span className="font-medium text-slate-600">Dec 10, 2026</span>
                 </p>
               </div>
@@ -734,7 +480,7 @@ export default function DashboardPage() {
                           Pipeline velocity is up 18.4%
                         </p>
                         <p className="text-xs text-slate-500">
-                          Fastest conversion stage: Demo Booked → Proposal Sent
+                          Fastest conversion stage: Demo Booked â†’ Proposal Sent
                         </p>
                       </div>
                     </div>
@@ -885,8 +631,7 @@ export default function DashboardPage() {
               </div>
             </div>
           </div>
-        </main>
-      </div>
-    </div>
+        </div>
   );
 }
+
