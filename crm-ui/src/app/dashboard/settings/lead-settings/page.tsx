@@ -1,4 +1,6 @@
-﻿import { Plus } from "lucide-react";
+﻿export const instant = false;
+
+import { Plus } from "lucide-react";
 
 const leadSources = ["Website", "Referral", "LinkedIn", "Cold Call", "Email Campaign"];
 const leadTypes = ["HOT", "WARM", "COLD"];
@@ -87,3 +89,4 @@ export default function LeadSettingsPage() {
     </div>
   );
 }
+

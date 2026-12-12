@@ -78,7 +78,18 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const Sidebar = (
     <div className="flex h-full flex-col bg-[#0B192C]">
       <div className="flex h-[76px] shrink-0 items-center border-b border-white/[0.08] px-4 py-3">
-        <Logo priority className="h-full w-auto max-w-full rounded-lg bg-white px-4 py-2 object-contain" width={220} height={90} />
+        <Logo priority className="h-full w-auto max-w-full rounded-lg bg-white px-11 py-2 object-contain" width={100} height={90} />
+      </div>
+      <div className="px-3.5 pt-4">
+        <div className="rounded-xl border border-white/10 bg-white/[0.05] px-3 py-3">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400/70">Workspace</p>
+          <div className="mt-2.5 flex items-center gap-3">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#0284C7]/20 text-[11px] font-bold text-[#7DD3FC] ring-1 ring-white/10">
+              AC
+            </div>
+            <span className="min-w-0 flex-1 truncate text-sm font-semibold text-white">Acme Corp</span>
+          </div>
+        </div>
       </div>
       <nav className="flex-1 overflow-y-auto px-3.5 py-5">
         <p className="px-3 pb-2.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400/70">Workspace</p>
